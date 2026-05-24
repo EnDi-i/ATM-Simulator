@@ -69,12 +69,37 @@
             <Grid x:Name="ScreenAuth" Visibility="Visible">
                 <StackPanel Width="350" VerticalAlignment="Center">
                     <TextBlock x:Name="txtAuthTitle" Text="Вхід до системи ATM" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-
                     <TextBlock x:Name="lblCard" Text="Номер картки:" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
-                    <TextBox x:Name="txtCardNumber" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Text="1111222233334444"/>
 
-                    <TextBlock x:Name="lblPin" Text="PIN-код:" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
-                    <PasswordBox x:Name="txtPin" Padding="12" Margin="0,0,0,10" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+                    <Grid Margin="0,0,0,15">
+                        <TextBox x:Name="txtCardNumber" Padding="12" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+
+                        <TextBlock Text="Введіть номер картки" Foreground="{DynamicResource MutedTextBrush}" Margin="14,12" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtCardNumber}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+
+                    <TextBlock x:Name="lblPin" Text="PIN-код:" Margin="0,10,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
+                    <Grid Margin="0,0,0,10" PreviewMouseDown="Grid_PreviewMouseDown">
+                        <Border Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="2"/>
+
+                        <TextBlock x:Name="lblPinPlaceholder" Text="Введіть PIN-код" Foreground="{DynamicResource MutedTextBrush}" 
+               Margin="14,12" IsHitTestVisible="False" VerticalAlignment="Center"/>
+
+                        <PasswordBox x:Name="txtPin" Padding="12" Background="Transparent" 
+                 Foreground="{DynamicResource TextBrush}" BorderThickness="0"
+                 PasswordChanged="txtPin_PasswordChanged"/>
+                    </Grid>
 
                     <TextBlock x:Name="lblAuthError" Foreground="#FF3B30" FontWeight="SemiBold" Margin="0,0,0,15" TextWrapping="Wrap" Visibility="Collapsed"/>
 
@@ -90,7 +115,8 @@
 
                 <StackPanel Grid.Column="0" Margin="0,0,20,0">
                     <TextBlock x:Name="txtMainTitle" Text="Виконання операцій" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,20"/>
-
+                    <TextBlock x:Name="txtBankInfo" Text="Банк: Невідомо" FontSize="14" Foreground="#007ACC" FontWeight="Bold" Margin="0,0,0,20"/>
+                    
                     <TextBlock x:Name="lblAmount" Text="Сума (грн):" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
                     <TextBox x:Name="txtAmount" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Text="0"/>
 
