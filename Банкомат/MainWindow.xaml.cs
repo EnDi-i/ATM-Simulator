@@ -17,17 +17,37 @@ namespace ATM_WPF
         public MainWindow()
         {
             InitializeComponent();
-            LoadMockDatabase();
+
+            bankDatabase = BankDatabaseManager.LoadDatabase();
 
             SwitchScreen("Auth");
+
+
+        }
+        private void txtPin_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            // Якщо в полі пароля порожньо, показуємо підказку, інакше ховаємо
+            if (string.IsNullOrEmpty(txtPin.Password))
+            {
+                lblPinPlaceholder.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                lblPinPlaceholder.Visibility = Visibility.Collapsed;
+            }
         }
 
-        private void LoadMockDatabase()
+        private void Grid_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            bankDatabase = new Dictionary<string, Card>();
-            bankDatabase.Add("1111222233334444", new Card("1111222233334444", "1234", new DebitAccount(5000)));
-            bankDatabase.Add("5555666677778888", new Card("5555666677778888", "0000", new CreditAccount(1500, 3000)));
+            txtPin.Focus();
         }
+
+        //private void LoadMockDatabase()
+        //{
+        //    bankDatabase = new Dictionary<string, Card>();
+        //    bankDatabase.Add("1111222233334444", new Card("1111222233334444", "1234", new DebitAccount(5000)));
+        //    bankDatabase.Add("5555666677778888", new Card("5555666677778888", "0000", new CreditAccount(1500, 3000)));
+        //}
 
         private void BtnHamburger_Click(object sender, RoutedEventArgs e)
         {
@@ -70,9 +90,14 @@ namespace ATM_WPF
             {
                 activeCard = bankDatabase[cardNumber];
                 userIsAuthenticated = true;
+
+                string bankName = BankResolver.GetBankName(activeCard.CardNumber);
+                string cardType = activeCard.AssociatedAccount is CreditAccount ? "Кредитна" : "Дебетова";
+                txtBankInfo.Text = $"{bankName} ({cardType}) | {activeCard.CardNumber}";
+
                 UpdateDashboardUI();
                 SwitchScreen("Main");
-                lblStatus.Text = isUaLanguage ? "Авторизація успішна." : "Login successful.";
+                lblStatus.Text = isUaLanguage ? $"Успішно! Обслуговується {bankName}." : $"Success! Serviced by {bankName}.";
             }
             else
             {
