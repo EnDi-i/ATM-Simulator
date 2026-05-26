@@ -118,7 +118,7 @@
                     <TextBlock x:Name="txtBankInfo" Text="Банк: Невідомо" FontSize="14" Foreground="#007ACC" FontWeight="Bold" Margin="0,0,0,20"/>
                     
                     <TextBlock x:Name="lblAmount" Text="Сума (грн):" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
-                    <TextBox x:Name="txtAmount" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Text="0"/>
+                    <TextBox x:Name="txtAmount" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
 
                     <TextBlock x:Name="lblMainError" Foreground="#FF3B30" FontWeight="SemiBold" Margin="0,0,0,15" TextWrapping="Wrap" Visibility="Collapsed"/>
 
