@@ -72,7 +72,7 @@
                     <TextBlock x:Name="lblCard" Text="Номер картки:" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
 
                     <Grid Margin="0,0,0,15">
-                        <TextBox x:Name="txtCardNumber" Padding="12" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+                        <TextBox x:Name="txtCardNumber" PreviewTextInput="NumericOnly" Padding="12" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
 
                         <TextBlock Text="Введіть номер картки" Foreground="{DynamicResource MutedTextBrush}" Margin="14,12" IsHitTestVisible="False">
                             <TextBlock.Style>
@@ -96,14 +96,20 @@
                         <TextBlock x:Name="lblPinPlaceholder" Text="Введіть PIN-код" Foreground="{DynamicResource MutedTextBrush}" 
                Margin="14,12" IsHitTestVisible="False" VerticalAlignment="Center"/>
 
-                        <PasswordBox x:Name="txtPin" Padding="12" Background="Transparent" 
-                 Foreground="{DynamicResource TextBrush}" BorderThickness="0"
-                 PasswordChanged="txtPin_PasswordChanged"/>
+                        <PasswordBox x:Name="txtPin" 
+             CaretBrush="{DynamicResource TextBrush}" 
+             PreviewTextInput="NumericOnly" 
+             Padding="12" 
+             Background="Transparent" 
+             Foreground="{DynamicResource TextBrush}" 
+             BorderThickness="0" 
+             PasswordChanged="txtPin_PasswordChanged"/>
                     </Grid>
 
                     <TextBlock x:Name="lblAuthError" Foreground="#FF3B30" FontWeight="SemiBold" Margin="0,0,0,15" TextWrapping="Wrap" Visibility="Collapsed"/>
 
                     <Button x:Name="btnLogin" Content="Увійти" Padding="12" Background="#007ACC" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLogin_Click"/>
+                    <Button x:Name="btnExitApp" Content="Вийти" Padding="12" Margin="0,10,0,0" Background="#444444" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnExitApp_Click"/>
                 </StackPanel>
             </Grid>
 
@@ -167,6 +173,11 @@
             </Grid>
 
             <Grid x:Name="ScreenSettings" Visibility="Collapsed">
+                <Button x:Name="btnBackToMainArrow" Content="←" FontSize="28" Background="Transparent" 
+                        Foreground="{DynamicResource TextBrush}" BorderThickness="0" 
+                        HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,15,0,0" 
+                        Cursor="Hand" Click="BtnBackToMain_Click" ToolTip="Назад"/>
+
                 <StackPanel Width="350" VerticalAlignment="Center">
                     <TextBlock x:Name="txtSettingsTitle" Text="Налаштування застосунку" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
@@ -194,16 +205,18 @@
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,15"/>
 
                     <TextBlock x:Name="lblOldPin" Text="Поточний PIN-код:" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
-                    <PasswordBox x:Name="txtOldPin" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+                    <PasswordBox x:Name="txtOldPin" PreviewTextInput="NumericOnly" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
 
                     <TextBlock x:Name="lblNewPin" Text="Новий PIN-код (4 цифри):" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
-                    <PasswordBox x:Name="txtNewPin" Padding="12" Margin="0,0,0,10" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+                    <PasswordBox x:Name="txtNewPin" PreviewTextInput="NumericOnly" Padding="12" Margin="0,0,0,10" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+
+                    <TextBlock x:Name="lblConfirmNewPin" Text="Підтвердіть новий PIN-код:" Margin="0,0,0,5" Foreground="{DynamicResource MutedTextBrush}"/>
+                    <PasswordBox x:Name="txtConfirmNewPin" PreviewTextInput="NumericOnly" Padding="12" Margin="0,0,0,15" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
 
                     <TextBlock x:Name="lblSettingsError" Foreground="#FF3B30" FontWeight="SemiBold" Margin="0,0,0,15" TextWrapping="Wrap" Visibility="Collapsed"/>
                     <TextBlock x:Name="lblSettingsSuccess" Foreground="#34C759" FontWeight="SemiBold" Margin="0,0,0,15" TextWrapping="Wrap" Visibility="Collapsed"/>
 
                     <Button x:Name="btnSaveSettings" Content="Зберегти зміни" Padding="12" Margin="0,0,0,10" Background="#007ACC" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnSaveSettings_Click"/>
-                    <Button x:Name="btnBackToMain" Content="Назад" Padding="12" Background="#444444" Foreground="White" BorderThickness="0" Click="BtnBackToMain_Click"/>
                 </StackPanel>
             </Grid>
 
@@ -223,8 +236,29 @@
                     </StackPanel>
                 </Border>
             </Grid>
-        </Grid>
 
+            <Grid x:Name="OverlayPinConfirm" Visibility="Collapsed" Background="#D8000000" Panel.ZIndex="100">
+                <Border Background="{DynamicResource PanelBgBrush}" Padding="25" CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center" Width="320">
+                    <StackPanel>
+                        <TextBlock Text="Підтвердження операції" FontSize="18" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Text="Введіть PIN-код для зняття коштів:" Margin="0,0,0,10" Foreground="{DynamicResource TextBrush}"/>
+
+                        <PasswordBox x:Name="txtWithdrawPin" PreviewTextInput="NumericOnly" Padding="10" Margin="0,0,0,10" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"/>
+
+                        <TextBlock x:Name="lblWithdrawPinError" Foreground="#FF3B30" FontWeight="SemiBold" Visibility="Collapsed" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Скасувати" Padding="10" Margin="0,0,5,0" Background="#444444" Foreground="White" BorderThickness="0" Click="BtnCancelWithdraw_Click"/>
+                            <Button Grid.Column="1" Content="Підтвердити" Padding="10" Margin="5,0,0,0" Background="#007ACC" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnConfirmWithdraw_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
         <StatusBar Grid.Row="2" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource MutedTextBrush}" Padding="10,5">
             <StatusBarItem>
                 <TextBlock x:Name="lblStatus" Text="Система запущена. Очікування авторизації користувача..."/>

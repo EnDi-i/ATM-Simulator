@@ -242,10 +242,12 @@ namespace ATM_WPF.Models
         {
             _database = database;
         }
-
-        /// <summary>Перевіряє картку і PIN. Повертає true при успішній авторизації.</summary>
         public bool TryAuthenticate(string cardNumber, string pin)
         {
+            // Валідація за алгоритмом Луна перед пошуком у БД
+            if (!LuhnUtility.IsValid(cardNumber))
+                return false;
+
             if (_database.TryGetValue(cardNumber, out Card card) && card.VerifyPin(pin))
             {
                 _activeCard = card;
@@ -360,10 +362,13 @@ namespace ATM_WPF.Models
 
             for (int i = 0; i < bins.Length; i++)
             {
-                string cardNumber = bins[i] + "111122223333";
+                // ВИКОРИСТОВУЄМО АЛГОРИТМ ЛУНА ДЛЯ ГЕНЕРАЦІЇ
+                string cardNumber = LuhnUtility.GenerateCardNumber(bins[i]);
+
                 IAccount account = i % 2 == 0
                     ? (IAccount)new DebitAccount(5000)
                     : new CreditAccount(1500, 10000);
+
                 string defaultPin = i % 2 == 0 ? "1111" : "2222";
                 database[cardNumber] = new Card(cardNumber, defaultPin, account);
             }
@@ -383,6 +388,74 @@ namespace ATM_WPF.Models
                 decimal lim = c.AssociatedAccount is CreditAccount cr ? cr.CreditLimit : 0;
                 sw.WriteLine($"{c.CardNumber}|{c.Pin}|{type}|{bal}|{lim}");
             }
+        }
+    }
+    // ══════════════════════════════════════════════════════════════════════════
+    //  LUHN ALGORITHM UTILITY
+    // ══════════════════════════════════════════════════════════════════════════
+    public static class LuhnUtility
+    {
+        /// <summary>
+        /// Перевіряє номер картки за алгоритмом Луна.
+        /// </summary>
+        public static bool IsValid(string cardNumber)
+        {
+            if (string.IsNullOrWhiteSpace(cardNumber) || !cardNumber.All(char.IsDigit))
+                return false;
+
+            int sum = 0;
+            bool alternate = false;
+
+            // Йдемо з кінця до початку
+            for (int i = cardNumber.Length - 1; i >= 0; i--)
+            {
+                int n = cardNumber[i] - '0';
+
+                if (alternate)
+                {
+                    n *= 2;
+                    if (n > 9) n -= 9; // те саме, що сума цифр двозначного числа
+                }
+
+                sum += n;
+                alternate = !alternate;
+            }
+
+            return sum % 10 == 0;
+        }
+
+        /// <summary>
+        /// Генерує валідний 16-значний номер картки за заданим BIN.
+        /// </summary>
+        public static string GenerateCardNumber(string bin, int length = 16)
+        {
+            Random rnd = new Random();
+            string partialCard = bin;
+
+            // Генеруємо випадкові цифри, залишаючи 1 місце для контрольної суми
+            while (partialCard.Length < length - 1)
+            {
+                partialCard += rnd.Next(0, 10).ToString();
+            }
+
+            // Розрахунок контрольної цифри (check digit)
+            int sum = 0;
+            bool alternate = true;
+
+            for (int i = partialCard.Length - 1; i >= 0; i--)
+            {
+                int n = partialCard[i] - '0';
+                if (alternate)
+                {
+                    n *= 2;
+                    if (n > 9) n -= 9;
+                }
+                sum += n;
+                alternate = !alternate;
+            }
+
+            int checkDigit = (10 - (sum % 10)) % 10;
+            return partialCard + checkDigit.ToString();
         }
     }
 }

@@ -20,6 +20,11 @@ namespace ATM_WPF
             SwitchScreen("Auth");
         }
 
+        // Блокуємо введення всього, окрім цифр
+        private void NumericOnly(object sender, System.Windows.Input.TextCompositionEventArgs e)
+        {
+            e.Handled = !e.Text.All(char.IsDigit);
+        }
         // ── PIN placeholder helpers ───────────────────────────────────────────
 
         private void txtPin_PasswordChanged(object sender, RoutedEventArgs e)
@@ -106,6 +111,7 @@ namespace ATM_WPF
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
+            OverlayPinConfirm.Visibility = Visibility.Collapsed;
             _atm.Logout();
             txtPin.Password = "";
             txtCardNumber.Text = "";
@@ -116,8 +122,44 @@ namespace ATM_WPF
 
         // ── Operations (поліморфізм: ATM отримує IOperation і не знає конкретний тип) ──
 
-        private void BtnWithdraw_Click(object sender, RoutedEventArgs e) =>
+        private void BtnWithdraw_Click(object sender, RoutedEventArgs e)
+        {
+            lblMainError.Visibility = Visibility.Collapsed;
+
+            // Перевіряємо валідність суми ДО запиту пароля
+            string amountText = txtAmount.Text.Trim().Replace(',', '.');
+            if (!decimal.TryParse(amountText, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out decimal amount) || amount <= 0)
+            {
+                lblMainError.Text = _isUkrainian ? "Будь ласка, введіть коректну суму." : "Please enter a valid amount.";
+                lblMainError.Visibility = Visibility.Visible;
+                return;
+            }
+
+            // Відкриваємо оверлей
+            txtWithdrawPin.Password = "";
+            lblWithdrawPinError.Visibility = Visibility.Collapsed;
+            OverlayPinConfirm.Visibility = Visibility.Visible;
+        }
+
+        private void BtnCancelWithdraw_Click(object sender, RoutedEventArgs e)
+        {
+            OverlayPinConfirm.Visibility = Visibility.Collapsed;
+        }
+
+        private void BtnConfirmWithdraw_Click(object sender, RoutedEventArgs e)
+        {
+            // Перевірка введеного пароля
+            if (!_atm.ActiveCard.VerifyPin(txtWithdrawPin.Password))
+            {
+                lblWithdrawPinError.Text = _isUkrainian ? "Невірний PIN-код!" : "Invalid PIN!";
+                lblWithdrawPinError.Visibility = Visibility.Visible;
+                return;
+            }
+
+            // Якщо пароль вірний - закриваємо оверлей і виконуємо зняття
+            OverlayPinConfirm.Visibility = Visibility.Collapsed;
             ExecuteOperation(new WithdrawOperation());
+        }
 
         private void BtnDeposit_Click(object sender, RoutedEventArgs e) =>
             ExecuteOperation(new DepositOperation());
@@ -173,23 +215,24 @@ namespace ATM_WPF
             // 2. Зміна PIN — окремий блок тільки якщо заповнено хоча б одне поле
             bool oldFilled = !string.IsNullOrEmpty(txtOldPin.Password);
             bool newFilled = !string.IsNullOrEmpty(txtNewPin.Password);
+            bool confirmFilled = !string.IsNullOrEmpty(txtConfirmNewPin.Password);
 
-            if (oldFilled || newFilled)
+            if (oldFilled || newFilled || confirmFilled)
             {
-                if (!oldFilled || !newFilled)
+                if (!oldFilled || !newFilled || !confirmFilled)
                 {
                     lblSettingsError.Text = _isUkrainian
-                        ? "Заповніть обидва поля для зміни PIN-коду."
-                        : "Fill in both fields to change the PIN.";
+                        ? "Заповніть усі три поля для зміни PIN-коду."
+                        : "Fill in all three fields to change the PIN.";
                     lblSettingsError.Visibility = Visibility.Visible;
-                    return; // тема/мова вже збережені — повертаємось
+                    return;
                 }
 
-                if (!_atm.IsAuthenticated)
+                if (txtNewPin.Password != txtConfirmNewPin.Password)
                 {
                     lblSettingsError.Text = _isUkrainian
-                        ? "Для зміни PIN-коду необхідно увійти в систему."
-                        : "You must be logged in to change the PIN.";
+                        ? "Нові PIN-коди не співпадають!"
+                        : "New PINs do not match!";
                     lblSettingsError.Visibility = Visibility.Visible;
                     return;
                 }
@@ -260,6 +303,7 @@ namespace ATM_WPF
             lblCard.Text = _isUkrainian ? "Номер картки:" : "Card Number:";
             lblPin.Text = _isUkrainian ? "PIN-код:" : "PIN Code:";
             btnLogin.Content = _isUkrainian ? "Увійти" : "Login";
+            btnExitApp.Content = _isUkrainian ? "Вийти" : "Exit";
 
             txtMainTitle.Text = _isUkrainian ? "Виконання операцій" : "Operations";
             lblAmount.Text = _isUkrainian ? "Сума (грн):" : "Amount (UAH):";
@@ -275,7 +319,7 @@ namespace ATM_WPF
             lblOldPin.Text = _isUkrainian ? "Поточний PIN-код:" : "Current PIN:";
             lblNewPin.Text = _isUkrainian ? "Новий PIN-код (4 цифри):" : "New PIN (4 digits):";
             btnSaveSettings.Content = _isUkrainian ? "Зберегти зміни" : "Save Changes";
-            btnBackToMain.Content = _isUkrainian ? "Назад" : "Back";
+            btnBackToMainArrow.ToolTip = _isUkrainian ? "Назад" : "Back";
 
             txtAboutTitle.Text = _isUkrainian ? "Про програмний комплекс" : "About the Software";
             txtAboutDesc1.Text = _isUkrainian ? "Назва проекту: Симулятор роботи банкомата (ATM)" : "Project: ATM Simulator";
@@ -288,6 +332,10 @@ namespace ATM_WPF
             btnAboutOk.Content = _isUkrainian ? "Зрозуміло" : "Understood";
 
             if (_atm.IsAuthenticated) UpdateDashboardUI();
+        }
+        private void BtnExitApp_Click(object sender, RoutedEventArgs e)
+        {
+            Application.Current.Shutdown();
         }
     }
 }
